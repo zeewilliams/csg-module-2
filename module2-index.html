@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Cyber Study Group — Module 2: Phishing & Social Engineering</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#0a0e14;--bg2:#0f1520;--bg3:#141c2b;--bg4:#1a2235;
+  --accent:#00ff88;--accent2:#00c8ff;--accent3:#ff4d6d;--accent4:#ffaa00;
+  --text:#e2e8f0;--text2:#8899aa;--text3:#556678;
+  --border:#1e2d42;--border2:#243448;
+  --green:#00ff88;--red:#ff4d6d;--yellow:#ffaa00;--blue:#00c8ff;
+  --radius:8px;--radius-lg:12px;
+  --font:'Courier New',Courier,monospace;
+  --font-ui:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+}
+html,body{background:var(--bg);color:var(--text);font-family:var(--font-ui);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;top:0;left:0;width:100%;height:100%;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,255,136,0.015) 2px,rgba(0,255,136,0.015) 4px);pointer-events:none;z-index:999;}
+
+.header{background:var(--bg2);border-bottom:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;position:sticky;top:0;z-index:100;}
+.logo{display:flex;align-items:center;gap:10px;}
+.logo-mark{width:34px;height:34px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#000;font-family:var(--font);}
+.logo-text{font-size:15px;font-weight:700;color:var(--text);}
+.logo-sub{font-size:11px;color:var(--accent2);font-family:var(--font);letter-spacing:.08em;}
+.hud{display:flex;align-items:center;gap:16px;}
+.hud-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;font-family:var(--font);}
+.hud-val{font-size:18px;font-weight:700;font-family:var(--font);color:var(--accent);}
+.timer-display{font-family:var(--font);font-size:15px;font-weight:700;background:var(--bg3);border:1px solid var(--border2);padding:5px 14px;border-radius:var(--radius);color:var(--accent);}
+.timer-display.warn{color:var(--yellow);border-color:var(--yellow);}
+.timer-display.danger{color:var(--red);border-color:var(--red);animation:pulse 1s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.6;}}
+.progress-wrap{background:var(--bg2);border-bottom:1px solid var(--border);padding:12px 24px;}
+.progress-label{font-size:11px;color:var(--text3);font-family:var(--font);letter-spacing:.06em;margin-bottom:8px;}
+.parts-track{display:flex;gap:6px;align-items:center;}
+.part-node{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;cursor:pointer;}
+.part-dot{width:32px;height:32px;border-radius:50%;border:2px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;font-family:var(--font);color:var(--text3);background:var(--bg3);transition:all .2s;}
+.part-dot.done{background:var(--accent);border-color:var(--accent);color:#000;}
+.part-dot.active{border-color:var(--accent2);color:var(--accent2);box-shadow:0 0 12px rgba(0,200,255,.4);}
+.part-dot.locked{opacity:.4;cursor:not-allowed;}
+.part-line{flex:1;height:2px;background:var(--border2);border-radius:2px;}
+.part-line.done{background:var(--accent);}
+.part-name{font-size:10px;color:var(--text3);font-family:var(--font);text-align:center;}
+.part-name.active{color:var(--accent2);}.part-name.done{color:var(--accent);}
+.main{max-width:960px;margin:0 auto;padding:28px 20px 80px;}
+.part-header{margin-bottom:24px;}
+.part-tag{display:inline-flex;align-items:center;font-size:11px;font-family:var(--font);letter-spacing:.08em;text-transform:uppercase;padding:4px 12px;border-radius:20px;margin-bottom:10px;}
+.tag-green{background:rgba(0,255,136,.12);color:var(--green);border:1px solid rgba(0,255,136,.25);}
+.tag-blue{background:rgba(0,200,255,.12);color:var(--blue);border:1px solid rgba(0,200,255,.25);}
+.tag-yellow{background:rgba(255,170,0,.12);color:var(--yellow);border:1px solid rgba(255,170,0,.25);}
+.tag-red{background:rgba(255,77,109,.12);color:var(--red);border:1px solid rgba(255,77,109,.25);}
+.tag-purple{background:rgba(160,100,255,.12);color:#a064ff;border:1px solid rgba(160,100,255,.25);}
+.part-title{font-size:22px;font-weight:700;color:var(--text);margin-bottom:6px;}
+.part-desc{font-size:14px;color:var(--text2);line-height:1.7;}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px 20px;margin-bottom:16px;}
+.card-title{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;font-family:var(--font);margin-bottom:12px;}
+.inbox{background:#060a0f;border:1px solid var(--border2);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:14px;}
+.inbox-bar{background:#0d1117;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);}
+.inbox-dots{display:flex;gap:5px;}
+.id{width:10px;height:10px;border-radius:50%;}
+.id-r{background:#ff5f57;}.id-y{background:#febc2e;}.id-g{background:#28c840;}
+.inbox-title{font-size:11px;color:#556678;font-family:var(--font);}
+.inbox-body{padding:6px;}
+.email-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:6px;cursor:pointer;border:1px solid transparent;transition:all .15s;margin-bottom:4px;}
+.email-row:hover{background:rgba(255,255,255,.04);}
+.email-row.selected{background:rgba(0,200,255,.08);border-color:rgba(0,200,255,.3);}
+.email-row.correct-email{background:rgba(255,77,109,.08);border-color:rgba(255,77,109,.4);}
+.email-unread{width:8px;height:8px;border-radius:50%;background:var(--accent2);flex-shrink:0;}
+.email-unread.read{background:transparent;}
+.email-sender{font-size:13px;font-weight:600;color:var(--text);width:190px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.email-subject{font-size:13px;color:var(--text2);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.email-time{font-size:11px;color:var(--text3);font-family:var(--font);flex-shrink:0;}
+.email-badge{font-size:10px;padding:2px 8px;border-radius:10px;flex-shrink:0;}
+.badge-urgent{background:rgba(255,77,109,.2);color:var(--red);}
+.badge-safe{background:rgba(0,255,136,.1);color:var(--green);}
+.badge-corp{background:rgba(0,200,255,.1);color:var(--blue);}
+.email-preview{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius-lg);padding:16px 18px;margin-bottom:14px;font-size:13px;line-height:1.8;}
+.ep-field{display:flex;gap:10px;margin-bottom:4px;font-family:var(--font);font-size:12px;}
+.ep-label{color:var(--text3);width:60px;flex-shrink:0;}
+.ep-val{color:var(--text2);}.ep-val.ok{color:var(--green);}.ep-val.sus{color:var(--yellow);}.ep-val.bad{color:var(--red);}
+.ep-divider{height:1px;background:var(--border);margin:10px 0;}
+.ep-body{color:var(--text);font-size:13px;line-height:1.85;}
+.ep-link{color:var(--red);text-decoration:underline;cursor:default;}
+.ep-highlight{background:rgba(255,170,0,.12);border-bottom:1px solid var(--yellow);color:var(--yellow);}
+.header-table{width:100%;border-collapse:collapse;font-size:12px;font-family:var(--font);}
+.header-table tr{border-bottom:1px solid var(--border);}
+.header-table tr:last-child{border-bottom:none;}
+.header-table td{padding:8px 10px;vertical-align:top;}
+.ht-key{color:var(--text3);width:200px;}
+.ht-val.ok{color:var(--green);}.ht-val.warn{color:var(--yellow);}.ht-val.bad{color:var(--red);}
+.ht-row{cursor:pointer;}
+.ht-row:hover{background:rgba(255,255,255,.03);}
+.ht-row.sel-row{background:rgba(0,200,255,.07);}
+.inspector{font-size:12px;font-family:var(--font);padding:10px 14px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius);margin-bottom:14px;color:var(--text3);min-height:36px;line-height:1.6;}
+.options{display:flex;flex-direction:column;gap:8px;margin-bottom:18px;}
+.opt{display:flex;align-items:flex-start;gap:12px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius);padding:12px 16px;cursor:pointer;transition:all .15s;}
+.opt:hover{border-color:var(--accent2);background:var(--bg4);}
+.opt.selected{border-color:var(--accent2);background:rgba(0,200,255,.07);}
+.opt.correct{border-color:var(--green);background:rgba(0,255,136,.07);}
+.opt.wrong{border-color:var(--red);background:rgba(255,77,109,.07);}
+.opt-key{width:26px;height:26px;border-radius:6px;border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;font-family:var(--font);color:var(--text3);flex-shrink:0;}
+.opt.selected .opt-key{border-color:var(--accent2);color:var(--accent2);}
+.opt.correct .opt-key{border-color:var(--green);color:var(--green);}
+.opt.wrong .opt-key{border-color:var(--red);color:var(--red);}
+.opt-text{font-size:13px;color:var(--text);line-height:1.55;padding-top:3px;}
+.checklist{display:flex;flex-direction:column;gap:8px;margin-bottom:18px;}
+.check-item{display:flex;align-items:flex-start;gap:12px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius);padding:12px 16px;cursor:pointer;transition:all .15s;}
+.check-item:hover{border-color:var(--accent2);}
+.check-item.checked{border-color:var(--green);background:rgba(0,255,136,.06);}
+.check-item.wrong-check{border-color:var(--red);background:rgba(255,77,109,.06);}
+.check-box{width:20px;height:20px;border-radius:4px;border:1px solid var(--border2);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;transition:all .15s;margin-top:1px;}
+.check-item.checked .check-box{background:var(--green);border-color:var(--green);color:#000;}
+.check-item.wrong-check .check-box{background:var(--red);border-color:var(--red);color:#fff;}
+.check-text{font-size:13px;color:var(--text);line-height:1.55;}
+.user-table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:18px;}
+.user-table th{text-align:left;padding:8px 12px;font-size:11px;font-family:var(--font);color:var(--text3);text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--border2);}
+.user-table td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:middle;}
+.user-table tr:last-child td{border-bottom:none;}
+.user-status{font-size:11px;padding:2px 8px;border-radius:10px;font-family:var(--font);}
+.us-creds{background:rgba(255,77,109,.35);color:#ff9999;font-weight:700;}
+.us-click{background:rgba(255,77,109,.2);color:var(--red);}
+.us-open{background:rgba(255,170,0,.2);color:var(--yellow);}
+.us-safe{background:rgba(0,255,136,.15);color:var(--green);}
+.ir-textarea{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius);padding:14px;font-size:13px;font-family:var(--font);color:var(--text);line-height:1.7;resize:vertical;min-height:180px;outline:none;transition:border-color .15s;}
+.ir-textarea:focus{border-color:var(--accent2);}
+.ir-template{font-size:12px;color:var(--text3);font-family:var(--font);background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;margin-bottom:10px;line-height:2;}
+.btn{font-size:13px;font-family:var(--font-ui);font-weight:600;padding:9px 20px;border-radius:var(--radius);cursor:pointer;border:1px solid var(--border2);background:var(--bg3);color:var(--text);transition:all .12s;}
+.btn:hover{background:var(--bg4);}.btn:active{transform:scale(.97);}
+.btn-accent{background:var(--accent);color:#000;border-color:var(--accent);}
+.btn-accent:hover{background:#00e87a;}
+.btn-blue{background:var(--accent2);color:#000;border-color:var(--accent2);}
+.btn-ghost{background:transparent;color:var(--text2);border-color:var(--border);}
+.btn-ghost:hover{color:var(--text);border-color:var(--border2);}
+.action-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:4px;}
+.sel-info{font-size:12px;color:var(--text3);font-family:var(--font);font-style:italic;}
+.result{border-radius:var(--radius-lg);padding:16px 20px;margin-top:16px;line-height:1.7;}
+.result-ok{background:rgba(0,255,136,.07);border:1px solid rgba(0,255,136,.3);}
+.result-fail{background:rgba(255,77,109,.07);border:1px solid rgba(255,77,109,.3);}
+.result-title{font-size:16px;font-weight:700;margin-bottom:6px;}
+.result-ok .result-title{color:var(--green);}
+.result-fail .result-title{color:var(--red);}
+.result-body{font-size:13px;color:var(--text2);line-height:1.75;}
+.result-body strong{color:var(--text);}
+.hint-box{background:rgba(255,170,0,.07);border-left:3px solid var(--yellow);border-radius:0 var(--radius) var(--radius) 0;padding:10px 16px;font-size:13px;color:#ffcc55;margin-top:12px;line-height:1.65;}
+.next-banner{display:none;background:linear-gradient(135deg,rgba(0,255,136,.08),rgba(0,200,255,.08));border:1px solid rgba(0,255,136,.25);border-radius:var(--radius-lg);padding:16px 20px;margin-top:16px;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.next-banner.show{display:flex;}
+.next-text{font-size:14px;color:var(--text);font-weight:500;}
+.next-sub{font-size:12px;color:var(--text3);margin-top:2px;}
+.divider{height:1px;background:var(--border);margin:18px 0;}
+.complete-screen{display:none;text-align:center;padding:48px 24px;}
+.complete-screen.show{display:block;}
+.complete-icon{font-size:64px;margin-bottom:16px;}
+.complete-title{font-size:28px;font-weight:700;color:var(--accent);font-family:var(--font);margin-bottom:8px;letter-spacing:.04em;}
+.complete-sub{font-size:15px;color:var(--text2);margin-bottom:24px;line-height:1.7;}
+.score-final{font-size:48px;font-weight:700;font-family:var(--font);color:var(--accent2);margin-bottom:4px;}
+.score-max{font-size:14px;color:var(--text3);font-family:var(--font);margin-bottom:32px;}
+.badges-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:32px;}
+.earn-badge{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius-lg);padding:14px 20px;text-align:center;min-width:120px;}
+.earn-icon{font-size:28px;margin-bottom:6px;}
+.earn-label{font-size:11px;color:var(--text3);font-family:var(--font);text-transform:uppercase;letter-spacing:.06em;}
+.earn-name{font-size:13px;color:var(--text);font-weight:600;margin-top:2px;}
+.tab-content{display:none;}.tab-content.active{display:block;}
+@media(max-width:600px){.header{padding:10px 14px;}.main{padding:18px 12px 60px;}.part-name{display:none;}.email-sender{width:120px;}}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="logo">
+    <div class="logo-mark">CSG</div>
+    <div><div class="logo-text">Cyber Study Group</div><div class="logo-sub">// MODULE 2 — PHISHING & SOCIAL ENGINEERING</div></div>
+  </div>
+  <div class="hud">
+    <div><div class="hud-label">Score</div><div class="hud-val" id="score">0</div></div>
+    <div><div class="hud-label">Part</div><div class="hud-val" id="part-hud">1/5</div></div>
+    <div class="timer-display" id="timer">05:00</div>
+  </div>
+</header>
+<div class="progress-wrap">
+  <div class="progress-label">// MODULE PROGRESS</div>
+  <div class="parts-track">
+    <div class="part-node" onclick="tryNav(1)"><div class="part-dot active" id="dot-1">1</div><div class="part-name active" id="pname-1">Inbox</div></div>
+    <div class="part-line" id="line-1"></div>
+    <div class="part-node" onclick="tryNav(2)"><div class="part-dot locked" id="dot-2">2</div><div class="part-name" id="pname-2">Headers</div></div>
+    <div class="part-line" id="line-2"></div>
+    <div class="part-node" onclick="tryNav(3)"><div class="part-dot locked" id="dot-3">3</div><div class="part-name" id="pname-3">Classify</div></div>
+    <div class="part-line" id="line-3"></div>
+    <div class="part-node" onclick="tryNav(4)"><div class="part-dot locked" id="dot-4">4</div><div class="part-name" id="pname-4">Triage</div></div>
+    <div class="part-line" id="line-4"></div>
+    <div class="part-node" onclick="tryNav(5)"><div class="part-dot locked" id="dot-5">5</div><div class="part-name" id="pname-5">IR Report</div></div>
+  </div>
+</div>
+<main class="main">
+  <!-- PART 1 -->
+  <div id="part-1" class="tab-content active">
+    <div class="part-header">
+      <span class="part-tag tag-green">Part 1 of 5 &nbsp;·&nbsp; 🟢 Beginner</span>
+      <div class="part-title">Identify the Phishing Email</div>
+      <div class="part-desc">It's Monday 09:14 UTC. Your team has flagged the inbox of <strong>j.morgan@corp-net.com</strong> after a SIEM alert. Review all emails and identify the phishing attempt.</div>
+    </div>
+    <div class="inbox">
+      <div class="inbox-bar">
+        <div class="inbox-dots"><div class="id id-r"></div><div class="id id-y"></div><div class="id id-g"></div></div>
+        <span class="inbox-title">Inbox — j.morgan@corp-net.com — Monday 09:00–09:14 UTC</span>
+        <span class="part-tag tag-yellow" style="font-size:10px;padding:2px 8px;">6 emails</span>
+      </div>
+      <div class="inbox-body" id="p1-inbox"></div>
+    </div>
+    <div class="email-preview" id="p1-preview" style="display:none;"></div>
+    <div class="card">
+      <div class="card-title">// Which email is the phishing attempt?</div>
+      <div class="options" id="p1-opts"></div>
+      <div class="action-row">
+        <button class="btn btn-accent" onclick="p1Submit()">Submit Answer</button>
+        <button class="btn btn-ghost" onclick="showHint(1)">Hint (−25 pts)</button>
+        <span class="sel-info" id="p1-sel">No selection.</span>
+      </div>
+      <div id="p1-hint"></div><div id="p1-result"></div>
+      <div class="next-banner" id="p1-next">
+        <div><div class="next-text">Phishing email identified.</div><div class="next-sub">Part 2 unlocked: Analyze the email headers.</div></div>
+        <button class="btn btn-blue" onclick="goTo(2)">Continue to Part 2 →</button>
+      </div>
+    </div>
+  </div>
+  <!-- PART 2 -->
+  <div id="part-2" class="tab-content">
+    <div class="part-header">
+      <span class="part-tag tag-blue">Part 2 of 5 &nbsp;·&nbsp; 🟡 Easy</span>
+      <div class="part-title">Analyze the Email Headers</div>
+      <div class="part-desc">You've isolated the suspicious email. Dig into the raw headers — click each row to inspect it, then answer the questions below to prove you can trace the attack origin.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">// Raw email headers — click each row to inspect</div>
+      <table class="header-table" id="p2-table"></table>
+    </div>
+    <div class="inspector" id="p2-inspector">Click a header row to inspect it.</div>
+    <div class="card">
+      <div class="card-title">// Q1 — Which header reveals the true sending IP?</div>
+      <div class="options" id="p2-q1"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">// Q2 — What does the SPF result tell us?</div>
+      <div class="options" id="p2-q2"></div>
+      <div class="action-row">
+        <button class="btn btn-accent" onclick="p2Submit()">Submit Analysis</button>
+        <button class="btn btn-ghost" onclick="showHint(2)">Hint (−25 pts)</button>
+        <span class="sel-info" id="p2-sel">Answer both questions.</span>
+      </div>
+      <div id="p2-hint"></div><div id="p2-result"></div>
+      <div class="next-banner" id="p2-next">
+        <div><div class="next-text">Headers decoded.</div><div class="next-sub">Part 3 unlocked: Classify the attack and IOCs.</div></div>
+        <button class="btn btn-blue" onclick="goTo(3)">Continue to Part 3 →</button>
+      </div>
+    </div>
+  </div>
+  <!-- PART 3 -->
+  <div id="part-3" class="tab-content">
+    <div class="part-header">
+      <span class="part-tag tag-yellow">Part 3 of 5 &nbsp;·&nbsp; 🟠 Intermediate</span>
+      <div class="part-title">Classify the Attack &amp; Extract IOCs</div>
+      <div class="part-desc">Using Parts 1 and 2, classify the social engineering technique and identify every Indicator of Compromise. Watch out for decoys — not every suspicious-looking item is a true IOC.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">// Q1 — What social engineering technique was used?</div>
+      <div class="options" id="p3-tech"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">// Q2 — Select ALL Indicators of Compromise</div>
+      <div class="checklist" id="p3-iocs"></div>
+      <div class="action-row">
+        <button class="btn btn-accent" onclick="p3Submit()">Submit Classification</button>
+        <button class="btn btn-ghost" onclick="showHint(3)">Hint (−25 pts)</button>
+        <span class="sel-info" id="p3-sel">Select technique and all IOCs.</span>
+      </div>
+      <div id="p3-hint"></div><div id="p3-result"></div>
+      <div class="next-banner" id="p3-next">
+        <div><div class="next-text">Attack classified. IOCs documented.</div><div class="next-sub">Part 4 unlocked: Triage affected users.</div></div>
+        <button class="btn btn-blue" onclick="goTo(4)">Continue to Part 4 →</button>
+      </div>
+    </div>
+  </div>
+  <!-- PART 4 -->
+  <div id="part-4" class="tab-content">
+    <div class="part-header">
+      <span class="part-tag tag-red">Part 4 of 5 &nbsp;·&nbsp; 🔴 Hard</span>
+      <div class="part-title">Triage Affected Users &amp; Contain the Threat</div>
+      <div class="part-desc">The phishing email reached 6 employees. Review each user's actions and select every correct containment step. Wrong actions cause unnecessary disruption or leave threats unaddressed.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">// Affected user activity log</div>
+      <table class="user-table">
+        <thead><tr><th>User</th><th>Action Taken</th><th>Status</th><th>Risk</th></tr></thead>
+        <tbody>
+          <tr><td>j.morgan</td><td>Clicked link + entered credentials</td><td><span class="user-status us-creds">CREDS SUBMITTED</span></td><td style="color:var(--red);font-weight:700;">CRITICAL</td></tr>
+          <tr><td>t.chen</td><td>Clicked link — did not submit form</td><td><span class="user-status us-click">LINK CLICKED</span></td><td style="color:var(--yellow);">HIGH</td></tr>
+          <tr><td>r.patel</td><td>Opened email, did not click</td><td><span class="user-status us-open">EMAIL OPENED</span></td><td style="color:var(--yellow);">MEDIUM</td></tr>
+          <tr><td>s.williams</td><td>Opened email, did not click</td><td><span class="user-status us-open">EMAIL OPENED</span></td><td style="color:var(--yellow);">MEDIUM</td></tr>
+          <tr><td>k.lee</td><td>Email delivered, not opened</td><td><span class="user-status us-safe">NOT OPENED</span></td><td style="color:var(--green);">LOW</td></tr>
+          <tr><td>m.davis</td><td>Email delivered, not opened</td><td><span class="user-status us-safe">NOT OPENED</span></td><td style="color:var(--green);">LOW</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title">// Select ALL correct containment actions</div>
+      <div class="checklist" id="p4-steps"></div>
+      <div class="action-row">
+        <button class="btn btn-accent" onclick="p4Submit()">Submit Containment Plan</button>
+        <button class="btn btn-ghost" onclick="showHint(4)">Hint (−25 pts)</button>
+        <span class="sel-info" id="p4-sel">0 steps selected.</span>
+      </div>
+      <div id="p4-hint"></div><div id="p4-result"></div>
+      <div class="next-banner" id="p4-next">
+        <div><div class="next-text">Containment plan approved.</div><div class="next-sub">Final part: Write the incident response report.</div></div>
+        <button class="btn btn-blue" onclick="goTo(5)">Continue to Part 5 →</button>
+      </div>
+    </div>
+  </div>
+  <!-- PART 5 -->
+  <div id="part-5" class="tab-content">
+    <div class="part-header">
+      <span class="part-tag tag-purple">Part 5 of 5 &nbsp;·&nbsp; 🔴 Advanced</span>
+      <div class="part-title">Write the Incident Response Report</div>
+      <div class="part-desc">Complete the phishing IR report using everything from Parts 1–4. Must be accurate, detailed, and professional — covering attack vector, affected users, IOCs, containment, and prevention.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">// Phishing Incident Report — CORP-NET — 09:14 UTC</div>
+      <div class="ir-template">
+        <div style="color:var(--text3);margin-bottom:8px;">Fill in each field using your findings from Parts 1–4.</div>
+        <div style="margin-bottom:3px;"><span style="color:var(--accent2);">TARGET USER:</span> <span style="color:var(--text3);">[user + email]</span></div>
+        <div style="margin-bottom:3px;"><span style="color:var(--accent2);">ATTACK TYPE:</span> <span style="color:var(--text3);">[technique]</span></div>
+        <div style="margin-bottom:3px;"><span style="color:var(--accent2);">SENDING IP:</span> <span style="color:var(--text3);">[malicious IP from headers]</span></div>
+        <div style="margin-bottom:3px;"><span style="color:var(--accent2);">IOCs:</span> <span style="color:var(--text3);">[spoofed domain, URL, IP, auth failures]</span></div>
+        <div style="margin-bottom:3px;"><span style="color:var(--accent2);">AFFECTED USERS:</span> <span style="color:var(--text3);">[list + severity]</span></div>
+        <div style="margin-bottom:3px;"><span style="color:var(--accent2);">CONTAINMENT:</span> <span style="color:var(--text3);">[steps taken]</span></div>
+        <div><span style="color:var(--accent2);">PREVENTION:</span> <span style="color:var(--text3);">[long-term fixes]</span></div>
+      </div>
+      <textarea class="ir-textarea" id="p5-report" placeholder="TARGET USER: j.morgan@corp-net.com&#10;ATTACK TYPE: ...&#10;SENDING IP: ...&#10;IOCs: ...&#10;AFFECTED USERS: ...&#10;CONTAINMENT: ...&#10;PREVENTION: ..."></textarea>
+      <div style="margin-top:10px;font-size:12px;color:var(--text3);font-family:var(--font);">Minimum 7 lines required. Evaluated for accuracy, completeness, and professional detail.</div>
+      <div class="action-row" style="margin-top:12px;">
+        <button class="btn btn-accent" onclick="p5Submit()">Submit Final Report</button>
+        <button class="btn btn-ghost" onclick="showHint(5)">Hint (−25 pts)</button>
+      </div>
+      <div id="p5-hint"></div><div id="p5-result"></div>
+      <div class="next-banner" id="p5-next">
+        <div><div class="next-text">Module 2 complete!</div><div class="next-sub">View your final score and earned badges.</div></div>
+        <button class="btn btn-accent" onclick="showComplete()">View Results →</button>
+      </div>
+    </div>
+  </div>
+  <!-- COMPLETE -->
+  <div class="complete-screen" id="complete-screen">
+    <div class="complete-icon">🎖</div>
+    <div class="complete-title">// MODULE_2 COMPLETE</div>
+    <div class="complete-sub">You've completed the Phishing & Social Engineering module.<br>Your skills have been logged to your Cyber Study Group profile.</div>
+    <div class="score-final" id="final-score">0</div>
+    <div class="score-max">out of 600 points</div>
+    <div class="badges-row" id="badges-row"></div>
+    <button class="btn btn-accent" onclick="location.reload()" style="margin-right:10px;">Retry Module</button>
+    <button class="btn btn-ghost" onclick="window.scrollTo(0,0)">Back to Top</button>
+  </div>
+</main>
+<script>
+let currentPart=1,totalScore=0,timerVal=300,timerInt=null;
+let hintUsed={1:false,2:false,3:false,4:false,5:false};
+let partDone={1:false,2:false,3:false,4:false,5:false};
+let p1Choice=null,p2Q1=null,p2Q2=null,p3Tech=null;
+let p3IocChecked=new Set(),p4Checked=new Set();
+const EMAILS=[
+  {id:'e1',sender:'IT-Support <it-support@corp-net.com>',subject:'Scheduled maintenance tonight 11pm–2am',time:'09:01',preview:'Hi team, we will be performing scheduled server maintenance tonight between 11pm and 2am UTC. No action required.',badge:'badge-corp',badgeText:'Internal',phish:false},
+  {id:'e2',sender:'HR Team <hr@corp-net.com>',subject:'Q1 Benefits enrollment — action required by Friday',time:'09:03',preview:'Please log in to the HR portal to update your benefits selections before the Friday deadline.',badge:'badge-corp',badgeText:'Internal',phish:false},
+  {id:'e3',sender:'Microsoft Security <security@micros0ft-alerts.com>',subject:'⚠ URGENT: Unusual sign-in detected on your account',time:'09:07',preview:'We detected an unusual sign-in attempt on your Microsoft 365 account. Verify your identity immediately to avoid account suspension.',badge:'badge-urgent',badgeText:'Urgent',phish:true},
+  {id:'e4',sender:'j.harris@corp-net.com',subject:'Re: Project Phoenix — updated timeline',time:'09:08',preview:'Hey Jordan, I updated the timeline doc. Let me know if the new milestones work for your team.',badge:'badge-safe',badgeText:'Colleague',phish:false},
+  {id:'e5',sender:'LinkedIn <notifications@linkedin.com>',subject:'You have 3 new connection requests',time:'09:11',preview:'You have new connection requests waiting. Log in to LinkedIn to review them.',badge:'badge-safe',badgeText:'External',phish:false},
+  {id:'e6',sender:'Finance Dept <finance@corp-net.com>',subject:'Monthly expense report reminder',time:'09:13',preview:'This is your monthly reminder to submit your expense report before end of week.',badge:'badge-corp',badgeText:'Internal',phish:false},
+];
+const HEADERS=[
+  {key:'From',val:'Microsoft Security <security@micros0ft-alerts.com>',status:'bad',note:'Spoofed sender — "micros0ft-alerts.com" uses a zero instead of the letter O. Not a legitimate Microsoft domain.'},
+  {key:'Reply-To',val:'no-reply@microsoftalerts-security.net',status:'bad',note:'Reply-To differs from From — attacker collects replies at a separate malicious domain.'},
+  {key:'To',val:'j.morgan@corp-net.com',status:'ok',note:'Legitimate recipient — confirms the intended target.'},
+  {key:'Subject',val:'URGENT: Unusual sign-in detected on your account',status:'warn',note:'High-urgency subject line — classic social engineering pressure tactic to force immediate action without thinking.'},
+  {key:'Received',val:'from mail.micros0ft-alerts.com (185.220.101.47) by mx.corp-net.com',status:'bad',note:'Originating IP 185.220.101.47 — this is a known Tor exit node, not a Microsoft mail server.'},
+  {key:'X-Originating-IP',val:'185.220.101.47',status:'bad',note:'Confirmed malicious origin IP: 185.220.101.47. Cross-reference with threat intelligence feeds — this is a Tor exit node.'},
+  {key:'Authentication-Results',val:'spf=fail (micros0ft-alerts.com does not authorize 185.220.101.47)',status:'bad',note:'SPF FAILED — the sending IP is not authorized for this domain. Clear indicator of email spoofing.'},
+  {key:'DKIM-Signature',val:'NONE — no DKIM signature present',status:'bad',note:'Missing DKIM — legitimate Microsoft emails are always DKIM-signed. Absence confirms this is a forgery.'},
+  {key:'X-Mailer',val:'PhishKit/2.1 (Mass Mailer)',status:'bad',note:'X-Mailer exposes a phishing toolkit — the attacker forgot to spoof this field.'},
+  {key:'Date',val:'Mon, 13 Mar 2026 09:07:22 +0000',status:'ok',note:'Timestamp appears normal — within the expected delivery window.'},
+];
+const IOC_LIST=[
+  {id:'i1',text:'Spoofed sender domain: micros0ft-alerts.com (typosquatting — zero replacing letter O)',correct:true},
+  {id:'i2',text:'Malicious origin IP: 185.220.101.47 (Tor exit node)',correct:true},
+  {id:'i3',text:'SPF authentication failure on micros0ft-alerts.com',correct:true},
+  {id:'i4',text:'Missing DKIM signature — legitimate Microsoft mail is always signed',correct:true},
+  {id:'i5',text:'Phishing URL in body: http://micros0ft-alerts.com/verify/login',correct:true},
+  {id:'i6',text:'X-Mailer header revealing PhishKit/2.1 mass mailer',correct:true},
+  {id:'i7',text:'LinkedIn notification email received at 09:11',correct:false},
+  {id:'i8',text:'IT maintenance email from corp-net.com at 09:01',correct:false},
+  {id:'i9',text:'Project update email from j.harris@corp-net.com',correct:false},
+];
+const CONTAIN=[
+  {id:'c1',text:'Immediately reset j.morgan\'s credentials — confirmed credential submission to phishing page',correct:true},
+  {id:'c2',text:'Revoke j.morgan\'s active sessions and enforce MFA re-enrollment',correct:true},
+  {id:'c3',text:'Quarantine and delete the phishing email from all 6 inboxes via email gateway',correct:true},
+  {id:'c4',text:'Block malicious domain micros0ft-alerts.com and IP 185.220.101.47 at the firewall',correct:true},
+  {id:'c5',text:'Alert t.chen — link was clicked, scan device for malware and monitor account activity',correct:true},
+  {id:'c6',text:'Notify r.patel, s.williams, k.lee, m.davis — low/medium risk, awareness training only',correct:true},
+  {id:'c7',text:'Force company-wide password reset for all 500+ employees immediately',correct:false},
+  {id:'c8',text:'Shut down the email server to prevent further phishing emails from arriving',correct:false},
+];
+function startTimer(){
+  timerInt=setInterval(()=>{
+    timerVal--;
+    const el=document.getElementById('timer');
+    el.textContent=String(Math.floor(timerVal/60)).padStart(2,'0')+':'+String(timerVal%60).padStart(2,'0');
+    if(timerVal<=60)el.className='timer-display danger';
+    else if(timerVal<=120)el.className='timer-display warn';
+    if(timerVal<=0){clearInterval(timerInt);el.textContent='00:00';}
+  },1000);
+}
+function addScore(n){totalScore+=n;document.getElementById('score').textContent=totalScore;}
+function renderInbox(){
+  document.getElementById('p1-inbox').innerHTML=EMAILS.map(e=>`
+    <div class="email-row" id="er-${e.id}" onclick="previewEmail('${e.id}')">
+      <div class="email-unread${e.phish?'':' read'}"></div>
+      <div class="email-sender">${e.sender.split('<')[0].trim()}</div>
+      <div class="email-subject">${e.subject}</div>
+      <span class="email-badge ${e.badge}">${e.badgeText}</span>
+      <div class="email-time">${e.time}</div>
+    </div>`).join('');
+  document.getElementById('p1-opts').innerHTML=EMAILS.map((e,i)=>`
+    <div class="opt" id="po-${e.id}" onclick="p1Select('${e.id}')">
+      <div class="opt-key">${String.fromCharCode(65+i)}</div>
+      <div class="opt-text"><strong>${e.sender.split('<')[0].trim()}</strong> — "${e.subject}"</div>
+    </div>`).join('');
+}
+function previewEmail(id){
+  document.querySelectorAll('.email-row').forEach(r=>r.classList.remove('selected'));
+  document.getElementById('er-'+id).classList.add('selected');
+  const e=EMAILS.find(x=>x.id===id),pv=document.getElementById('p1-preview');
+  pv.style.display='block';
+  if(e.phish){
+    pv.innerHTML=`<div class="ep-field"><span class="ep-label">From:</span><span class="ep-val bad">${e.sender}</span></div>
+    <div class="ep-field"><span class="ep-label">To:</span><span class="ep-val">j.morgan@corp-net.com</span></div>
+    <div class="ep-field"><span class="ep-label">Subject:</span><span class="ep-val sus">${e.subject}</span></div>
+    <div class="ep-field"><span class="ep-label">Time:</span><span class="ep-val">${e.time} UTC</span></div>
+    <div class="ep-divider"></div>
+    <div class="ep-body">Dear Microsoft 365 User,<br><br>We have detected <span class="ep-highlight">unusual sign-in activity</span> on your account from an unrecognized device in <span class="ep-highlight">Romania (IP: 91.108.4.1)</span>.<br><br>To protect your account, you must <strong>verify your identity within 24 hours</strong> or your account will be <span class="ep-highlight">suspended</span>.<br><br><a class="ep-link">👉 Verify now: http://micros0ft-alerts.com/verify/login</a><br><br>Microsoft Security Team<br><span style="color:var(--text3);font-size:12px;">© 2026 Microsoft Corporation. One Microsoft Way, Redmond, WA</span></div>`;
+  } else {
+    pv.innerHTML=`<div class="ep-field"><span class="ep-label">From:</span><span class="ep-val ok">${e.sender}</span></div>
+    <div class="ep-field"><span class="ep-label">Subject:</span><span class="ep-val">${e.subject}</span></div>
+    <div class="ep-field"><span class="ep-label">Time:</span><span class="ep-val">${e.time} UTC</span></div>
+    <div class="ep-divider"></div>
+    <div class="ep-body" style="color:var(--text2);">${e.preview}</div>`;
+  }
+}
+function p1Select(id){
+  p1Choice=id;
+  EMAILS.forEach(e=>document.getElementById('po-'+e.id).classList.remove('selected'));
+  document.getElementById('po-'+id).classList.add('selected');
+  document.getElementById('p1-sel').textContent='Selected: "'+EMAILS.find(x=>x.id===id).subject.substring(0,50)+'"';
+}
+function p1Submit(){
+  if(!p1Choice){alert('Select an email first.');return;}
+  if(partDone[1])return;
+  const correct=p1Choice==='e3';
+  partDone[1]=true;
+  EMAILS.forEach(e=>{const el=document.getElementById('po-'+e.id);el.classList.remove('selected');if(e.id==='e3')el.classList.add('correct');else if(e.id===p1Choice&&!correct)el.classList.add('wrong');});
+  if(correct){
+    addScore(hintUsed[1]?75:100);
+    document.getElementById('p1-result').innerHTML=`<div class="result result-ok"><div class="result-title">✓ Correct — phishing email identified</div><div class="result-body">The email from <strong>security@micros0ft-alerts.com</strong> is the phishing attempt. Red flags: typosquatted domain (zero instead of O), urgent threat language, suspicious link, and an unsolicited security alert. The other 5 emails are legitimate.</div></div>`;
+    document.getElementById('p1-next').classList.add('show');
+  } else {
+    partDone[1]=false;
+    document.getElementById('p1-result').innerHTML=`<div class="result result-fail"><div class="result-title">✗ Incorrect</div><div class="result-body">Look at sender domains carefully. One email mimics a well-known tech company but uses a character substitution in the domain. Click emails in the inbox to preview them and check the full sender address.</div></div>`;
+    EMAILS.forEach(e=>document.getElementById('po-'+e.id).classList.remove('selected','correct','wrong'));
+  }
+}
+function renderHeaders(){
+  document.getElementById('p2-table').innerHTML=
+    `<tr style="border-bottom:1px solid var(--border2);"><td style="padding:6px 10px;font-size:10px;color:var(--text3);font-family:var(--font);text-transform:uppercase;letter-spacing:.06em;">Field</td><td style="padding:6px 10px;font-size:10px;color:var(--text3);font-family:var(--font);text-transform:uppercase;letter-spacing:.06em;">Value</td></tr>`+
+    HEADERS.map((h,i)=>`<tr class="ht-row" id="hr-${i}" onclick="inspectHeader(${i})"><td class="ht-key">${h.key}</td><td class="ht-val ${h.status==='ok'?'ok':h.status==='warn'?'warn':'bad'}">${h.val}</td></tr>`).join('');
+  document.getElementById('p2-q1').innerHTML=`
+    <div class="opt" id="p2q1-a" onclick="p2Q1Sel('a')"><div class="opt-key">A</div><div class="opt-text"><strong>From</strong> — the display name and sender address</div></div>
+    <div class="opt" id="p2q1-b" onclick="p2Q1Sel('b')"><div class="opt-key">B</div><div class="opt-text"><strong>X-Originating-IP / Received</strong> — the actual server IP the email was sent from</div></div>
+    <div class="opt" id="p2q1-c" onclick="p2Q1Sel('c')"><div class="opt-key">C</div><div class="opt-text"><strong>Subject</strong> — the email subject line metadata</div></div>
+    <div class="opt" id="p2q1-d" onclick="p2Q1Sel('d')"><div class="opt-key">D</div><div class="opt-text"><strong>Date</strong> — the timestamp the email was composed</div></div>`;
+  document.getElementById('p2-q2').innerHTML=`
+    <div class="opt" id="p2q2-a" onclick="p2Q2Sel('a')"><div class="opt-key">A</div><div class="opt-text">SPF passed — the sending server is authorized, email is legitimate</div></div>
+    <div class="opt" id="p2q2-b" onclick="p2Q2Sel('b')"><div class="opt-key">B</div><div class="opt-text">SPF failed — sending IP not authorized for this domain, confirming spoofing</div></div>
+    <div class="opt" id="p2q2-c" onclick="p2Q2Sel('c')"><div class="opt-key">C</div><div class="opt-text">SPF is irrelevant — only DKIM matters for authentication</div></div>
+    <div class="opt" id="p2q2-d" onclick="p2Q2Sel('d')"><div class="opt-key">D</div><div class="opt-text">SPF failed — the recipient's email server is misconfigured</div></div>`;
+}
+function inspectHeader(i){
+  document.querySelectorAll('.ht-row').forEach(r=>r.classList.remove('sel-row'));
+  document.getElementById('hr-'+i).classList.add('sel-row');
+  const h=HEADERS[i],ins=document.getElementById('p2-inspector');
+  const c={ok:'var(--green)',warn:'var(--yellow)',bad:'var(--red)'};
+  const l={ok:'✓ NORMAL',warn:'⚠ SUSPICIOUS',bad:'✗ MALICIOUS'};
+  ins.innerHTML=`<span style="color:${c[h.status]};font-weight:700;">${l[h.status]}</span> &nbsp;|&nbsp; <strong>${h.key}</strong>: ${h.note}`;
+  ins.style.borderColor=c[h.status];
+}
+function p2Q1Sel(v){p2Q1=v;['a','b','c','d'].forEach(k=>document.getElementById('p2q1-'+k).classList.remove('selected'));document.getElementById('p2q1-'+v).classList.add('selected');}
+function p2Q2Sel(v){p2Q2=v;['a','b','c','d'].forEach(k=>document.getElementById('p2q2-'+k).classList.remove('selected'));document.getElementById('p2q2-'+v).classList.add('selected');}
+function p2Submit(){
+  if(!p2Q1||!p2Q2){alert('Answer both questions.');return;}
+  if(partDone[2])return;
+  const correct=p2Q1==='b'&&p2Q2==='b';
+  partDone[2]=true;
+  document.getElementById('p2q1-b').classList.add('correct');
+  document.getElementById('p2q2-b').classList.add('correct');
+  if(p2Q1!=='b')document.getElementById('p2q1-'+p2Q1).classList.add('wrong');
+  if(p2Q2!=='b')document.getElementById('p2q2-'+p2Q2).classList.add('wrong');
+  if(correct){
+    addScore(hintUsed[2]?75:100);
+    document.getElementById('p2-result').innerHTML=`<div class="result result-ok"><div class="result-title">✓ Headers decoded correctly</div><div class="result-body"><strong>X-Originating-IP and Received</strong> reveal the true sending IP: <strong>185.220.101.47</strong> — a Tor exit node. The <strong>SPF FAIL</strong> confirms the IP is not authorized for micros0ft-alerts.com. Add missing DKIM signature and exposed PhishKit mailer and this email is definitively forged.</div></div>`;
+    document.getElementById('p2-next').classList.add('show');
+  } else {
+    partDone[2]=false;p2Q1=null;p2Q2=null;
+    document.getElementById('p2-result').innerHTML=`<div class="result result-fail"><div class="result-title">✗ Incorrect</div><div class="result-body">The "From" field can be freely forged. Look at Received and X-Originating-IP for the true source. For SPF, check Authentication-Results for the actual verdict.</div></div>`;
+    setTimeout(()=>['a','b','c','d'].forEach(k=>{document.getElementById('p2q1-'+k).classList.remove('selected','correct','wrong');document.getElementById('p2q2-'+k).classList.remove('selected','correct','wrong');}),1200);
+  }
+}
+function renderP3(){
+  document.getElementById('p3-tech').innerHTML=`
+    <div class="opt" id="pt-a" onclick="p3TechSel('a')"><div class="opt-key">A</div><div class="opt-text"><strong>Vishing</strong> — voice call impersonating a trusted organization to extract information</div></div>
+    <div class="opt" id="pt-b" onclick="p3TechSel('b')"><div class="opt-key">B</div><div class="opt-text"><strong>Spear Phishing</strong> — targeted email personalized to a specific individual using gathered intel</div></div>
+    <div class="opt" id="pt-c" onclick="p3TechSel('c')"><div class="opt-key">C</div><div class="opt-text"><strong>Phishing</strong> — broad email attack impersonating a trusted brand to harvest credentials at scale</div></div>
+    <div class="opt" id="pt-d" onclick="p3TechSel('d')"><div class="opt-key">D</div><div class="opt-text"><strong>Smishing</strong> — SMS-based attack using text messages to deliver malicious links</div></div>`;
+  const sh=[...IOC_LIST].sort(()=>Math.random()-.5);
+  document.getElementById('p3-iocs').innerHTML=sh.map(ioc=>`
+    <div class="check-item" id="ci-${ioc.id}" onclick="p3ToggleIoc('${ioc.id}')">
+      <div class="check-box" id="cb-${ioc.id}"></div>
+      <div class="check-text">${ioc.text}</div>
+    </div>`).join('');
+}
+function p3TechSel(v){p3Tech=v;['a','b','c','d'].forEach(k=>document.getElementById('pt-'+k).classList.remove('selected'));document.getElementById('pt-'+v).classList.add('selected');}
+function p3ToggleIoc(id){
+  if(partDone[3])return;
+  if(p3IocChecked.has(id)){p3IocChecked.delete(id);document.getElementById('ci-'+id).classList.remove('checked');document.getElementById('cb-'+id).textContent='';}
+  else{p3IocChecked.add(id);document.getElementById('ci-'+id).classList.add('checked');document.getElementById('cb-'+id).textContent='✓';}
+}
+function p3Submit(){
+  if(!p3Tech){alert('Select the attack technique.');return;}
+  if(p3IocChecked.size===0){alert('Select at least one IOC.');return;}
+  if(partDone[3])return;
+  const cIds=IOC_LIST.filter(i=>i.correct).map(i=>i.id);
+  const wIds=IOC_LIST.filter(i=>!i.correct).map(i=>i.id);
+  const correct=p3Tech==='c'&&cIds.every(id=>p3IocChecked.has(id))&&wIds.every(id=>!p3IocChecked.has(id));
+  document.getElementById('pt-c').classList.add('correct');
+  if(p3Tech!=='c')document.getElementById('pt-'+p3Tech).classList.add('wrong');
+  IOC_LIST.forEach(ioc=>{
+    const ci=document.getElementById('ci-'+ioc.id),cb=document.getElementById('cb-'+ioc.id);
+    if(ioc.correct&&p3IocChecked.has(ioc.id))ci.classList.add('checked');
+    else if(!ioc.correct&&p3IocChecked.has(ioc.id)){ci.classList.remove('checked');ci.classList.add('wrong-check');cb.textContent='✗';}
+    else if(ioc.correct&&!p3IocChecked.has(ioc.id))ci.classList.add('wrong-check');
+  });
+  partDone[3]=true;
+  if(correct){
+    addScore(hintUsed[3]?75:100);
+    document.getElementById('p3-result').innerHTML=`<div class="result result-ok"><div class="result-title">✓ Correct — Phishing with 6 IOCs confirmed</div><div class="result-body">This is a broad <strong>phishing attack</strong> — sent to 6 users without personalization, ruling out spear phishing. All 6 IOCs confirmed: typosquatted domain, malicious Tor IP, SPF failure, missing DKIM, phishing URL, and exposed PhishKit mailer header.</div></div>`;
+    document.getElementById('p3-next').classList.add('show');
+  } else {
+    partDone[3]=false;p3Tech=null;p3IocChecked.clear();
+    document.getElementById('p3-result').innerHTML=`<div class="result result-fail"><div class="result-title">✗ Incomplete</div><div class="result-body">Spear phishing is personalized and targeted — this email went to 6 users with no personalization. Select only artifacts directly tied to the malicious email as IOCs. Reset and try again.</div></div>`;
+    setTimeout(()=>{renderP3();['a','b','c','d'].forEach(k=>document.getElementById('pt-'+k).classList.remove('selected','correct','wrong'));},1500);
+  }
+}
+function renderP4(){
+  const sh=[...CONTAIN].sort(()=>Math.random()-.5);
+  document.getElementById('p4-steps').innerHTML=sh.map(r=>`
+    <div class="check-item" id="ri-${r.id}" onclick="p4Toggle('${r.id}')">
+      <div class="check-box" id="rb-${r.id}"></div>
+      <div class="check-text">${r.text}</div>
+    </div>`).join('');
+}
+function p4Toggle(id){
+  if(partDone[4])return;
+  if(p4Checked.has(id)){p4Checked.delete(id);document.getElementById('ri-'+id).classList.remove('checked');document.getElementById('rb-'+id).textContent='';}
+  else{p4Checked.add(id);document.getElementById('ri-'+id).classList.add('checked');document.getElementById('rb-'+id).textContent='✓';}
+  document.getElementById('p4-sel').textContent=p4Checked.size+' steps selected.';
+}
+function p4Submit(){
+  if(p4Checked.size===0){alert('Select at least one step.');return;}
+  if(partDone[4])return;
+  const cIds=CONTAIN.filter(r=>r.correct).map(r=>r.id);
+  const wIds=CONTAIN.filter(r=>!r.correct).map(r=>r.id);
+  const correct=cIds.every(id=>p4Checked.has(id))&&wIds.every(id=>!p4Checked.has(id));
+  CONTAIN.forEach(r=>{
+    const ri=document.getElementById('ri-'+r.id),rb=document.getElementById('rb-'+r.id);
+    if(r.correct&&p4Checked.has(r.id))ri.classList.add('checked');
+    else if(!r.correct&&p4Checked.has(r.id)){ri.classList.remove('checked');ri.classList.add('wrong-check');rb.textContent='✗';}
+    else if(r.correct&&!p4Checked.has(r.id))ri.classList.add('wrong-check');
+  });
+  partDone[4]=true;
+  if(correct){
+    addScore(hintUsed[4]?75:100);
+    document.getElementById('p4-result').innerHTML=`<div class="result result-ok"><div class="result-title">✓ Containment plan approved</div><div class="result-body">All 6 correct steps selected. Key distinctions: a <strong>company-wide password reset</strong> is disproportionate when only j.morgan submitted credentials. <strong>Shutting down the mail server</strong> causes massive disruption — blocking the domain at the gateway is the correct targeted action.</div></div>`;
+    document.getElementById('p4-next').classList.add('show');
+  } else {
+    partDone[4]=false;p4Checked.clear();
+    document.getElementById('p4-result').innerHTML=`<div class="result result-fail"><div class="result-title">✗ Flawed plan</div><div class="result-body">Apply proportional response — targeted action against confirmed threats without impacting unaffected systems. Reset and try again.</div></div>`;
+    setTimeout(()=>{renderP4();document.getElementById('p4-sel').textContent='0 steps selected.';},1500);
+  }
+}
+function p5Submit(){
+  if(partDone[5])return;
+  const report=document.getElementById('p5-report').value.trim();
+  const lines=report.split('\n').filter(l=>l.trim().length>0);
+  if(lines.length<5){document.getElementById('p5-result').innerHTML=`<div class="result result-fail"><div class="result-title">✗ Too brief</div><div class="result-body">At least 7 complete lines required. Use the template above.</div></div>`;return;}
+  const s=(/morgan|j\.morgan/i.test(report)?1:0)+(/phish/i.test(report)?1:0)+(/185\.220/i.test(report)?1:0)+(/micros0ft|spoof|dkim|spf/i.test(report)?1:0)+(/reset|revok|block|quarantin/i.test(report)?1:0);
+  partDone[5]=true;
+  if(s>=3){
+    addScore(hintUsed[5]?150:200);
+    document.getElementById('p5-result').innerHTML=`<div class="result result-ok"><div class="result-title">✓ Report accepted — ${s}/5 criteria met</div><div class="result-body">Your IR report covers the key elements. In a real SOC this would be escalated to management, filed in your ticketing system, and used to brief the IR team and affected users.</div></div>`;
+    document.getElementById('p5-next').classList.add('show');
+  } else {
+    partDone[5]=false;
+    document.getElementById('p5-result').innerHTML=`<div class="result result-fail"><div class="result-title">✗ Incomplete — ${s}/5 criteria</div><div class="result-body">Missing key fields. Include: target user (j.morgan), attack type (phishing), malicious IP (185.220.101.47), at least one IOC, and a containment action. Revise and resubmit.</div></div>`;
+  }
+}
+const HINTS={
+  1:'Look beyond the display name — check the full sender domain. One email mimics a well-known tech company but has a subtle character swap in the domain name. Click each email to preview it.',
+  2:'The "From" field is freely forgeable. Look at Received and X-Originating-IP for the true sending IP. For SPF, check the Authentication-Results header — it will say pass or fail explicitly.',
+  3:'This email went to 6 employees with no personalization — that rules out spear phishing. For IOCs, only include artifacts from the malicious email: domain, IP, auth failures, URL, and mailer header.',
+  4:'Apply proportional response. Only j.morgan submitted credentials — a company-wide reset is excessive. t.chen clicked the link — needs device scan even without credential submission. Never shut down the mail server.',
+  5:'Include: j.morgan as critical user, phishing as attack type, 185.220.101.47 as origin IP, micros0ft-alerts.com as spoofed domain, and credential reset + domain block as containment.',
+};
+function showHint(p){if(hintUsed[p]||partDone[p])return;hintUsed[p]=true;document.getElementById('p'+p+'-hint').innerHTML=`<div class="hint-box"><strong style="color:var(--yellow);">HINT:</strong> ${HINTS[p]}</div>`;}
+function tryNav(n){if(n===1||partDone[n-1])goTo(n);}
+function goTo(n){
+  document.querySelectorAll('.tab-content').forEach(el=>el.classList.remove('active'));
+  document.getElementById('part-'+n).classList.add('active');
+  currentPart=n;document.getElementById('part-hud').textContent=n+'/5';
+  clearInterval(timerInt);timerVal=300+(n-1)*60;
+  document.getElementById('timer').className='timer-display';
+  startTimer();updateProgress();window.scrollTo({top:0,behavior:'smooth'});
+}
+function updateProgress(){
+  for(let i=1;i<=5;i++){
+    const d=document.getElementById('dot-'+i),nm=document.getElementById('pname-'+i);
+    d.classList.remove('active','done','locked');nm.classList.remove('active','done');
+    if(partDone[i]){d.classList.add('done');d.textContent='';nm.classList.add('done');}
+    else if(i===currentPart){d.classList.add('active');d.textContent=i;nm.classList.add('active');}
+    else if(i<currentPart||partDone[i-1])d.textContent=i;
+    else{d.classList.add('locked');d.textContent=i;}
+    if(i<5)document.getElementById('line-'+i).classList.toggle('done',partDone[i]);
+  }
+}
+function showComplete(){
+  document.querySelectorAll('.tab-content').forEach(el=>el.classList.remove('active'));
+  clearInterval(timerInt);
+  document.getElementById('complete-screen').classList.add('show');
+  document.getElementById('final-score').textContent=totalScore;
+  const badges=[];
+  if(totalScore>=500)badges.push({icon:'🎯',label:'Accuracy',name:'Sharpshooter'});
+  if(!Object.values(hintUsed).some(v=>v))badges.push({icon:'🧠',label:'No hints',name:'Unaided'});
+  if(Object.values(partDone).every(v=>v))badges.push({icon:'🏅',label:'Completion',name:'Full Clear'});
+  badges.push({icon:'🎣',label:'Module 2',name:'Phish Hunter'});
+  document.getElementById('badges-row').innerHTML=badges.map(b=>`<div class="earn-badge"><div class="earn-icon">${b.icon}</div><div class="earn-label">${b.label}</div><div class="earn-name">${b.name}</div></div>`).join('');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+renderInbox();renderHeaders();renderP3();renderP4();startTimer();updateProgress();
+</script>
+</body>
+</html>
